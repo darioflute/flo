@@ -29,7 +29,8 @@ def maskNegativePixels(file):
     with rdm.open(file) as dm:
         data = dm.data
         dq = dm.dq
-        idx = ((data < 0) | (data > 50000)) & ((dq & pixel.DO_NOT_USE.value) == 0)
+        #idx = ((data < 0) | (data > 50000)) & ((dq & pixel.DO_NOT_USE.value) == 0)
+        idx = (data < 0) & ((dq & pixel.DO_NOT_USE.value) == 0)
         med = np.nanmedian(data.ravel())
         print(file + f': {np.sum(idx)/4088**2 * 100:.2f}% negative non-masked pixels, median {med:.1f}')
         # Put data to NaN and flag pixel as do_not_use
@@ -42,7 +43,7 @@ def maskNegativePixels(file):
         dm.save(file)   
         
         
-def makeBadPixelMask(nsca,vmin=-0.05,vmax=0.05,npix=100):
+def makeBadPixelMask(nsca,vmin=-0.05,vmax=0.05,npix=100, targets=None):
     
     from glob import glob as gb
     import roman_datamodels as rdm
@@ -71,7 +72,17 @@ def makeBadPixelMask(nsca,vmin=-0.05,vmax=0.05,npix=100):
                 xgh1, xgh2 = 2647, 2667
                 ygh1, ygh2 = y1, y2-1            
                 # NaN the elements
-                data[ygh1:ygh2,xgh1:xgh2] = np.nan           
+                data[ygh1:ygh2,xgh1:xgh2] = np.nan  
+                
+            if targets is None:
+                pass
+            else:
+                for target in targets:
+                    center, radius = target
+                    Xc,Yc = dm.meta.wcs.backward_transform(center.ra.deg, center.dec.deg)
+                    Y, X = np.ogrid[:4088, :4088]
+                    distance = np.hypot(X-Xc, Y-Yc)
+                    data[distance < radius] = np.nan
             cube[i] = data #- np.nanmedian(data.ravel())
             
     
@@ -135,7 +146,7 @@ def makeBadPixelMask(nsca,vmin=-0.05,vmax=0.05,npix=100):
 
     return mask
 
-def maskBadPixels(calfile, indir='./Postcal', outdir='./Postcal'):
+def maskBadPixels(calfile, indir='./Postcal', outdir='./Postcal', baddir='./'):
            
     import roman_datamodels as rdm
     from astropy.io import fits
@@ -217,10 +228,10 @@ def maskBadPixels(calfile, indir='./Postcal', outdir='./Postcal'):
         dm.dq[rows,cols] |= pixel.DO_NOT_USE.value
                 
         # Open improved bad pixel mask
-        badpixfile = 'badpixels_'+sca+'.fits'
+        badpixfile = os.path.join(baddir, 'badpixels_'+sca+'.fits')
         # Check if file has been created
         if os.path.isfile(badpixfile):
-            with fits.open(os.path.join(badpixfile)) as f:
+            with fits.open(badpixfile) as f:
                 mask = f[0].data
                 idx = np.where(mask == 1)
                 dm.data[idx] = np.nan
