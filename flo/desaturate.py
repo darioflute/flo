@@ -150,7 +150,7 @@ def guidewindowPSF(x, y, psf, subimage):
 
 
     
-def desaturatePsf(L2, stars, output=None, minarea=1):
+def desaturatePsf(L2, stars, output=None, minarea=1,verbose=False):
     """
     The code applies the correct PSF to the list of stars in the Roman L2 image.
 
@@ -190,9 +190,11 @@ def desaturatePsf(L2, stars, output=None, minarea=1):
     idx = (xx >= 17) & (xx < 4088-17) & (yy >= 17) & (yy < 4088-17)
     ngaia = np.sum(idx)
     if ngaia == 0:
-        print('No GAIA stars in this image')
+        if verbose:
+            print('No GAIA stars in this image')
     else:
-        print(f'There are {ngaia} bright stars which will be corrected')
+        if verbose:
+            print(f'There are {ngaia} bright stars which will be corrected')
 
     # Star in the guide window
     x1, x2, y1, y2 = guidewindow(gs, wfidetector)
@@ -262,12 +264,15 @@ def desaturatePsf(L2, stars, output=None, minarea=1):
             subimage = image[yy[i]-17:yy[i]+18, xx[i]-17:xx[i]+18]
             image[yy[i]-17:yy[i]+18, xx[i]-17:xx[i]+18] = normalizePSF(xb[i], yb[i], dx[i], dy[i], psf, subimage)
             dq[yy[i]-17:yy[i]+18, xx[i]-17:xx[i]+18] = 0
-
+            
+   
     if (ngaia + n) == 0:
-        print('No saturated sources in this image')
+        if verbose:
+            print('No saturated sources in this image')
         return 0
     else:
-        print(f'Corrected a total of {ngaia+n} saturated sources')
+        if verbose:
+            print(f'Corrected a total of {ngaia+n} saturated sources')
         
     # Save the corrected image
     if output is None:
