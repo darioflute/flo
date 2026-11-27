@@ -158,19 +158,26 @@ def findPersistence(files, pfiles, min_size=5, filter=None, kill=False , save=Fa
     Y, X = np.ogrid[:4088, :4088]
     
     if filter == 'F146':
+        #intercept = 6.30
+        #slope =  2.10
         intercept = 6.30
-        slope =  2.10
+        slope = 3.53
     elif filter == 'F213':
         #intercept = 6.35
         #slope = 3.26        
-        intercept = 7.22
-        slope = 2.35
+        #intercept = 7.22
+        #slope = 2.35
+        intercept = 11.1
+        slope=3.00
     elif filter == 'F106':
         intercept = 7.28
         slope = 2.18
     elif filter == 'F062':
         intercept = 6.11
         slope = 2.39
+    elif filter == 'F158':
+        intercept = 6.39
+        slope = 2.70    
     else:
         print("Please, specify filter !")
     dw = 100 # size of half window
@@ -218,8 +225,13 @@ def findPersistence(files, pfiles, min_size=5, filter=None, kill=False , save=Fa
                             # Refine barycenter from persistence
                             rows, cols = np.where(distance < rc)
                             frc /= fmean
-                            xc = np.nanmean(cols*frc)
-                            yc = np.nanmean(rows*frc)
+                            xc_ = np.nanmean(cols*frc)
+                            yc_ = np.nanmean(rows*frc)
+                            # To avoid excessive changes, use the new center only 
+                            # if the adjustment is minimal (less than 5 pixels)
+                            if np.hypot(xc_-xc, yc_-yc) < 5:
+                                xc = xc_
+                                yc = yc_
                             print('file, x, y, n ', ifile, xc, yc, ns)
                             xx, yy = int(xc), int(yc)
                             x1 = max([0,xx-dw])
