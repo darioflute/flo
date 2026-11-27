@@ -529,3 +529,83 @@ def rotatecoords(catalog, center, angle):
     theta = 90 - np.atan2(np.sqrt(Ax*Ax+Ay*Ay), Az)*180/np.pi
     catalog['ra'] = phi
     catalog['dec'] = theta
+
+
+
+def romanplot():
+    """
+    A plot with 18 figures arranged as the WFI detectors.
+    Each axis corresponds to one detector (ax1 ... ax18)
+    """
+
+    import matplotlib.pyplot as plt
+    plt.style.use('seaborn-v0_8-white')
+    plt.rcParams['font.size'] = 12
+    plt.rcParams['axes.labelsize'] = 12
+    plt.rcParams['axes.labelweight'] = 'bold'
+    plt.rcParams['xtick.labelsize'] = 12
+    plt.rcParams['ytick.labelsize'] = 12
+    plt.rcParams['legend.fontsize'] = 14
+    plt.rcParams['figure.titlesize'] = 14
+    fig, ax = plt.subplots(figsize=(12,8))
+    ax.set_axis_off()
+    yf = 1.5
+    w, h = 0.15, 0.15*yf
+    gap1 = 0.006*yf
+    gap2 = 0.012*yf
+    xgap = 0.005
+    b1, b2, b3 = 0, 0.03*yf, 0.11*yf
+
+    bottom = b3
+    left = 0 
+    ax18 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap1
+    ax17 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap2
+    ax16 = fig.add_axes([left, bottom, w, h])
+
+    left += w+xgap
+    bottom = b2
+    ax15 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap1
+    ax14 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap2
+    ax13 = fig.add_axes([left, bottom, w, h])
+    
+    left += w+xgap
+    bottom = b1
+    ax12 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap1
+    ax11 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap2
+    ax10 = fig.add_axes([left, bottom, w, h])
+    
+    left += w+xgap
+    bottom = b1
+    ax3 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap1
+    ax2 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap2
+    ax1 = fig.add_axes([left, bottom, w, h])
+
+    left += w+xgap
+    bottom = b2
+    ax6 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap1
+    ax5 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap2
+    ax4 = fig.add_axes([left, bottom, w, h])
+
+    left += w+xgap
+    bottom = b3
+    ax9 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap1
+    ax8 = fig.add_axes([left, bottom, w, h])
+    bottom += h+gap2
+    ax7 = fig.add_axes([left, bottom, w, h])
+    
+
+    axes = [ax1,ax2,ax3,ax4,ax5,ax6,ax7,ax8,ax9,ax10,ax11,ax12,ax13,ax14,ax15,ax16,ax17,ax18]
+    
+    return fig, axes
+    
